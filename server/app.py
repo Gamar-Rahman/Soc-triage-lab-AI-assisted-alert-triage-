@@ -10,9 +10,12 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from .engine import cases, analyze_case
+from .v3.routes import router as v3_router
 
 ROOT = Path(__file__).resolve().parents[1]
 app = FastAPI(title='EvidenceGraph training API', version='2.0.0', docs_url=None, redoc_url=None)
+
+app.include_router(v3_router)
 
 class AnalyzeRequest(BaseModel):
     case_id: str = Field(pattern=r'^SOC-[0-9]{4}$', max_length=12)
@@ -23,6 +26,8 @@ def health():
 
 @app.post('/api/ai-analysis')
 def ai_analysis(body: AnalyzeRequest):
+    if os.getenv("EVIDENCEGRAPH_API_TOKEN"):
+        raise HTTPException(403, "Legacy model endpoint disabled in v3 mode")
     case = cases().get(body.case_id)
     if case is None:
         raise HTTPException(404, 'Unknown demo case ID')
