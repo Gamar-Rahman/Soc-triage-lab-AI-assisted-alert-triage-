@@ -94,6 +94,19 @@ const investigation = nav.investigations?.[c.id];
   function closeDialog() {document.getElementById('source-modal').classList.add('hidden');}
   function download(name,content,type) {const blob=new Blob([content],{type});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
   async function copy(text) {try{await navigator.clipboard.writeText(text);notify('Copied to clipboard.');}catch(_){notify('Clipboard permission unavailable. Use the Handoff tab to copy.');}}
+ function storeInvestigation(caseId, result) {
+  if (result?.case_id !== caseId || !Array.isArray(result.findings)) {
+    throw new Error('Invalid investigation response for this case.');
+  }
+
+  nav.investigations ??= {};
+  nav.investigations[caseId] = result;
+
+  const selected = current();
+  if (selected?.id === caseId) {
+    renderDecision(selected);
+  }
+}
   async function generateAI() {
     const c=current(); if(!nav.apiAvailable||!nav.modelEnabled)return;
     notify('Requesting a server-side model summary…');
