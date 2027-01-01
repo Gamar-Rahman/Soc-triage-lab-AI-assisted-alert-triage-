@@ -3,6 +3,7 @@
 Never deploy on a public network without adding authentication, CSRF defenses, rate
 limits, privacy review, service monitoring and an organizational security approval.
 """
+from server.v3.local_session import router as local_session_router
 import os
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 app = FastAPI(title='EvidenceGraph training API', version='2.0.0', docs_url=None, redoc_url=None)
 
 app.include_router(v3_router)
-
+app.include_router(local_session_router)
 class AnalyzeRequest(BaseModel):
     case_id: str = Field(pattern=r'^SOC-[0-9]{4}$', max_length=12)
 
